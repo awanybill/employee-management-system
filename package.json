@@ -1,0 +1,14 @@
+{
+  "name": "employee-management-system",
+  "private": true,
+  "description": "Employee Management System monorepo. Backend only at this stage.",
+  "scripts": {
+    "migrate": "npm --prefix backend run migrate",
+    "seed": "npm --prefix backend run seed",
+    "db:verify": "npm --prefix backend run db:verify",
+    "test": "npm --prefix backend test",
+    "dev": "npm --prefix backend run dev",
+    "start": "npm --prefix backend run start",
+    "typecheck": "npm --prefix backend run typecheck"
+  }
+}
