@@ -1,12 +1,22 @@
+import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import { loadEnv, type Env } from './config/env.js';
 import { getPool } from './db/pool.js';
+import { createSmtpMailer } from './mail/smtpMailer.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { apiRateLimit } from './middleware/rateLimits.js';
+import { createApiRouter } from './routes/api.js';
+import type { AppDeps, Mailer } from './types/deps.js';
 
-export function createApp(options?: { env?: Env }) {
+export function createApp(options?: { env?: Env; mailer?: Mailer; now?: () => Date }) {
   const env = options?.env ?? loadEnv();
+  const deps: AppDeps = {
+    env,
+    mailer: options?.mailer ?? createSmtpMailer(env),
+    now: options?.now ?? (() => new Date()),
+  };
   const app = express();
   app.disable('x-powered-by');
   app.use(helmet());
@@ -18,17 +28,20 @@ export function createApp(options?: { env?: Env }) {
       allowedHeaders: ['Content-Type', 'Authorization', 'X-Client', 'X-Requested-With'],
     }),
   );
+  app.use(cookieParser());
   app.use(express.json({ limit: '1mb' }));
+  app.use('/api/v1', apiRateLimit(env));
 
   app.get('/api/v1/health', async (_req, res, next) => {
     try {
-      const pool = getPool(env);
-      await pool.query('SELECT 1 AS ok');
+      await getPool(env).query('SELECT 1 AS ok');
       res.json({ success: true, data: { status: 'ok', database: 'up' } });
     } catch (error) {
       next(error);
     }
   });
+
+  app.use('/api/v1', createApiRouter(deps));
 
   app.use('/api', (_req, res) => {
     res.status(404).json({

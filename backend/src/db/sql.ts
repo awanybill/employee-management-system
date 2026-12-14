@@ -2,12 +2,14 @@ import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql
 
 export type Executor = Pool | PoolConnection;
 
+type SqlParams = Array<string | number | bigint | Date | null>;
+
 export async function queryRows<T extends RowDataPacket>(
   executor: Executor,
   statement: string,
   params: unknown[] = [],
 ): Promise<T[]> {
-  const [rows] = await executor.query<T[]>(statement, params);
+  const [rows] = await executor.execute<T[]>(statement, params as SqlParams);
   return rows;
 }
 
@@ -25,7 +27,7 @@ export async function exec(
   statement: string,
   params: unknown[] = [],
 ): Promise<ResultSetHeader> {
-  const [result] = await executor.query<ResultSetHeader>(statement, params);
+  const [result] = await executor.execute<ResultSetHeader>(statement, params as SqlParams);
   return result;
 }
 
@@ -57,6 +59,11 @@ export function fromMysqlDateTime(value: string | Date | null): string | null {
     return `${value.replace(' ', 'T')}Z`;
   }
   return value;
+}
+
+export function mysqlUtcToDate(value: string | Date): Date {
+  if (value instanceof Date) return value;
+  return new Date(`${value.replace(' ', 'T')}Z`);
 }
 
 /** Integers only. Used for LIMIT/OFFSET, which prepared statements handle poorly. */

@@ -40,6 +40,8 @@ export default defineConfig({
   test: {
     environment: 'node',
     fileParallelism: false,
+    maxWorkers: 1,
+    sequence: { concurrent: false },
     globalSetup: './tests/globalSetup.ts',
     setupFiles: ['./tests/setup.ts'],
     testTimeout: 30000,

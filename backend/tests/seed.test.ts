@@ -1,7 +1,8 @@
 import bcrypt from 'bcrypt';
 import type { RowDataPacket } from 'mysql2/promise';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { loadEnv } from '../src/config/env.js';
+import { migrate } from '../src/db/migrate.js';
 import { getPool } from '../src/db/pool.js';
 import { seedAll } from '../src/db/seed.js';
 import { queryOne, queryRows } from '../src/db/sql.js';
@@ -34,6 +35,10 @@ async function emptyBusinessTables(): Promise<void> {
 }
 
 describe('seed data', () => {
+  beforeAll(async () => {
+    await migrate(loadEnv());
+  });
+
   beforeEach(async () => {
     await emptyBusinessTables();
   });
