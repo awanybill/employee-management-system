@@ -12,6 +12,28 @@ The stack is fixed:
 
 Supabase, Firebase, MongoDB, and Google sign-in are not used.
 
+## Current implementation status
+
+Last checked on 14 December 2026. This repository contains the backend only.
+
+| Area | Status |
+|---|---|
+| Configuration, MySQL 8 migrations, and connection pool | Done |
+| Repeatable seed and first administrator | Done |
+| Email/password login, refresh rotation, logout, invitation, and password recovery | Done |
+| Roles, employees, departments, positions, attendance, leave, dashboard, and reports | Done |
+| Automated tests against a real MySQL 8 database, plus API documentation | Done |
+| React web application | Not started |
+| Expo mobile application | Not started |
+
+The last local verification of this backend was:
+
+- `npm run typecheck` passed
+- `npm --prefix backend run build` passed
+- `npm test` passed: 18 tests in 6 files, using MySQL 8.0.46 and database `ems_test`
+
+`backend/.env` is not part of git. Copy `backend/.env.example` and replace the placeholder JWT secret, administrator password, and SMTP password before a real deployment. The example database password and the test-only JWT in `backend/vitest.config.ts` are local defaults for setup and automated tests. They are not a production secret, and SMTP credentials are left blank in the example.
+
 ## What the API covers
 
 - Login, logout, refresh-token rotation, password change, and email password reset
