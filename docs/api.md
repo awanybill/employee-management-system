@@ -55,9 +55,9 @@ An HR manager may create an employee profile and a login whose role is `employee
 | GET | /employees/me | signed in | Own profile, including own salary. |
 | PATCH | /employees/me | employees.update_own | Phone, address, and personal email only. |
 | GET | /employees | employees.read | Directory. Salary and private fields are removed unless the caller is HR, an administrator, or the employee themselves. |
-| POST | /employees | employees.create | Create the person. Optional `account` creates the login in the same transaction, then sends mail. |
+| POST | /employees | employees.create | Create the person. Optional `account` creates the login in the same transaction, then sends mail. The response includes `emailSent` and `invitationPending`. If mail fails, `emailSent` is false and the unused invitation can be resent. |
 | GET | /employees/:id | employees.read | One profile, with the same field rules. |
-| PATCH | /employees/:id | employees.update | HR fields, including salary, department, position, and status. |
+| PATCH | /employees/:id | employees.update | HR fields, including salary, department, position, and status. An HR manager cannot edit an administrator profile. |
 | GET, POST, PATCH | /departments | read or manage | Deactivate a department instead of deleting it. |
 | PATCH | /departments/:id/manager | departments.manage | The manager must belong to that department. |
 | GET, POST, PATCH | /positions | read or manage | Job titles. A title is not a permission role. |

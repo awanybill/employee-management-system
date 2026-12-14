@@ -64,6 +64,13 @@ describe('employees, roles, and invitations', () => {
       });
     expect(denied.status).toBe(403);
 
+    const adminProfile = await request(app).get('/api/v1/auth/me').set('Authorization', `Bearer ${admin.token}`);
+    const editedAdmin = await request(app)
+      .patch(`/api/v1/employees/${adminProfile.body.data.employee.id}`)
+      .set('Authorization', `Bearer ${hrLogin.body.data.accessToken}`)
+      .send({ salary: 1 });
+    expect(editedAdmin.status).toBe(403);
+
     mailer.failuresLeft = 1;
     const created = await request(app)
       .post('/api/v1/employees')

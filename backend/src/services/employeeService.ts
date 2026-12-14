@@ -193,6 +193,9 @@ export async function updateEmployee(
 ) {
   const current = await findEmployee(id);
   if (!current) throw notFound('Employee not found.');
+  if (actor.role !== 'administrator' && current.roleName === 'administrator') {
+    throw forbidden('Only an administrator can edit an administrator profile.');
+  }
   const departmentId = input.departmentId ?? current.departmentId;
   const positionId = input.positionId ?? current.positionId;
   const reportsTo = input.reportsTo === undefined ? current.reportsTo : input.reportsTo;

@@ -27,7 +27,7 @@ A route does not build SQL. A repository does not decide whether leave can be ap
 
 The three roles are `administrator`, `hr_manager`, and `employee`. A job title is a row in `positions`, not a role. An HR manager still has an employee profile.
 
-HR can create employee profiles and logins whose role is `employee`. Only an administrator can assign `hr_manager` or `administrator`.
+HR can create employee profiles and logins whose role is `employee`. Only an administrator can assign `hr_manager` or `administrator`. An HR manager cannot edit an administrator's employee profile.
 
 ## Sessions
 
