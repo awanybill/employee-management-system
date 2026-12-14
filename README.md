@@ -1,38 +1,27 @@
 # Employee Management System
 
-University project. This repository currently contains the backend only. The React web app and the Expo mobile app are not part of this stage. Both clients will later call this same API. They never connect to MySQL themselves.
+University project. One MySQL 8 database, one Express API, a React web app, and an Expo mobile app. The clients call `/api/v1` only. They never connect to MySQL, and they do not contain the JWT secret or database password.
 
 The stack is fixed:
 
-- Node.js, Express, and TypeScript
-- MySQL 8
-- Email and password authentication
-- bcrypt password hashes
-- JWT access tokens and stored refresh tokens
+- Web: React, TypeScript, and Vite
+- Mobile: React Native, Expo, and TypeScript
+- API: Node.js, Express, and TypeScript
+- Database: MySQL 8
+- Auth: email and password, bcrypt, JWT access tokens, stored refresh tokens
 
 Supabase, Firebase, MongoDB, and Google sign-in are not used.
 
 ## Current implementation status
 
-Last checked on 14 December 2026. This repository contains the backend only.
+Checked on 14 December 2026.
 
 | Area | Status |
 |---|---|
-| Configuration, MySQL 8 migrations, and connection pool | Done |
-| Repeatable seed and first administrator | Done |
-| Email/password login, refresh rotation, logout, invitation, and password recovery | Done |
-| Roles, employees, departments, positions, attendance, leave, dashboard, and reports | Done |
-| Automated tests against a real MySQL 8 database, plus API documentation | Done |
-| React web application | Not started |
-| Expo mobile application | Not started |
-
-The last local verification of this backend was:
-
-- `npm run typecheck` passed
-- `npm --prefix backend run build` passed
-- `npm test` passed: 18 tests in 6 files, using MySQL 8.0.46 and database `ems_test`
-
-`backend/.env` is not part of git. Copy `backend/.env.example` and replace the placeholder JWT secret, administrator password, and SMTP password before a real deployment. The example database password and the test-only JWT in `backend/vitest.config.ts` are local defaults for setup and automated tests. They are not a production secret, and SMTP credentials are left blank in the example.
+| API, MySQL migrations, seed, auth, roles, employees, attendance, leave, and reports | Done. Backend tests run against MySQL 8. |
+| React web app | Done. Login, dashboard, employees, departments, positions, attendance, leave, users, reports, profile, and password change. |
+| Expo mobile app | Done. Login, dashboard, profile, attendance, leave, and password change. Refresh tokens use SecureStore. |
+| Live browser and phone walkthrough in this environment | Not run. Use the commands below on your machine. |
 
 ## What the API covers
 
@@ -44,17 +33,22 @@ The last local verification of this backend was:
 
 Leave length is the inclusive calendar-day count, and weekends count. 1 May through 3 May is 3 days. A request that crosses into a new year is charged to the year of its start date.
 
+The web app stores the refresh token in the API's httpOnly cookie. It does not put that token in JavaScript. The mobile app sends `X-Client: mobile` and stores the refresh token with Expo SecureStore.
+
 ## Requirements
 
 - Node.js 22
 - MySQL 8, either in Docker or installed natively
 - Neither Docker nor XAMPP is required
+- For the phone app: Expo Go, or an Android/iOS simulator
 
 ## 1. Install dependencies
 
 ```bash
 cd employee-management-system
 npm install --prefix backend
+npm install --prefix web
+npm install --prefix mobile
 ```
 
 ## 2. Choose how to run MySQL 8
@@ -103,7 +97,7 @@ GRANT ALL PRIVILEGES ON ems_test.* TO 'ems_user'@'localhost';
 FLUSH PRIVILEGES;
 ```
 
-If the API runs on another machine, replace `localhost` with that host. The API user must not be the MySQL root account.
+If the API connects through `127.0.0.1`, also create `'ems_user'@'127.0.0.1'` with the same grants. The API user must not be the MySQL root account.
 
 ## 3. Configure the API
 
@@ -113,9 +107,10 @@ cp backend/.env.example backend/.env
 
 Change these before a real run:
 
-- `JWT_ACCESS_SECRET`: at least 32 random characters. This stays on the server. Do not put it in the future web or mobile app.
+- `JWT_ACCESS_SECRET`: at least 32 random characters. This stays on the server. Do not put it in the web or mobile app.
 - `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`: the first administrator. The password must be at least 12 characters and contain a letter and a number.
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM`: a real mailbox. Mailtrap or another SMTP inbox is suitable for marking. If mail cannot be sent, the account is still saved and an administrator can resend the invitation.
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM`: a real mailbox. If mail cannot be sent, the account is still saved and an administrator can resend the invitation.
+- `WEB_ORIGIN` and `WEB_APP_URL`: `http://localhost:5173` while the Vite app is in development.
 
 `backend/.env` is git-ignored.
 
@@ -129,38 +124,55 @@ npm run db:verify
 
 `migrate` can be run again. It skips files that already ran. `seed` can be run again. It does not reset the administrator password if that email already exists. The seeded administrator must change the password at first login. The API will not deactivate or demote the last active administrator.
 
-## 5. Start and test
+## 5. Start the API, the web app, and the mobile app
+
+Use three terminals.
 
 ```bash
-npm test
 npm run dev
 ```
 
-The API listens on the port in `.env`, normally 3000. A database check is available at `/api/v1/health`.
+The API listens on port 3000. A database check is at `http://localhost:3000/api/v1/health`.
 
 ```bash
-npm run typecheck
-npm --prefix backend run build
-npm start
+cp web/.env.example web/.env
+npm run dev:web
 ```
 
-Automated tests use the real `ems_test` MySQL database. They do not use a fake database. Email is replaced by an in-memory recorder so the tests can assert that a failed delivery keeps the invitation.
+Open `http://localhost:5173`. Sign in with the seeded administrator, then set a new password when asked.
+
+```bash
+cp mobile/.env.example mobile/.env
+npm run dev:mobile
+```
+
+`EXPO_PUBLIC_API_URL` is the only mobile setting. An Android emulator should use `http://10.0.2.2:3000`. A physical phone should use your computer's LAN address. The phone and the API must be on a network that can reach that address.
+
+## 6. Checks
+
+```bash
+npm test
+npm run typecheck
+npm run build:api
+npm run build:web
+npm --prefix mobile run typecheck
+npx --prefix mobile expo config --type public
+```
+
+Automated API tests use the real `ems_test` MySQL database. Email is replaced by an in-memory recorder so a failed delivery can be asserted. The web production build writes `web/dist`, which is git-ignored.
 
 ## Project layout
 
 ```text
-backend/src/config          environment validation
-backend/src/db              pool, migrations, seed, verification
-backend/src/routes          HTTP paths
-backend/src/services        business rules
-backend/src/repositories    parameterised SQL only
-backend/src/middleware      authentication, permissions, validation, errors
+backend/src                 Express API
 backend/migrations          ordered MySQL 8 schema files
-backend/tests               integration tests
+backend/tests               API integration tests
+web/src                     React + Vite client
+mobile/                     Expo client
 docs                        setup notes and the API reference
 docker-compose.yml          optional MySQL 8
 ```
 
-A route does not contain SQL. A repository does not decide whether leave can be approved. That split keeps the rules in one place.
+A route does not contain SQL. A repository does not decide whether leave can be approved.
 
-More detail is in [docs/setup.md](docs/setup.md) and [docs/api.md](docs/api.md).
+More detail is in [docs/setup.md](docs/setup.md), [docs/api.md](docs/api.md), [web/README.md](web/README.md), and [mobile/README.md](mobile/README.md).

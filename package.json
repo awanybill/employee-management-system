@@ -1,14 +1,18 @@
 {
   "name": "employee-management-system",
   "private": true,
-  "description": "Employee Management System monorepo. Backend only at this stage.",
+  "description": "Employee Management System with an Express API, a React web app, and an Expo mobile app.",
   "scripts": {
     "migrate": "npm --prefix backend run migrate",
     "seed": "npm --prefix backend run seed",
     "db:verify": "npm --prefix backend run db:verify",
     "test": "npm --prefix backend test",
     "dev": "npm --prefix backend run dev",
+    "dev:web": "npm --prefix web run dev",
+    "dev:mobile": "npm --prefix mobile start",
     "start": "npm --prefix backend run start",
-    "typecheck": "npm --prefix backend run typecheck"
+    "typecheck": "npm --prefix backend run typecheck && npm --prefix web run typecheck && npm --prefix mobile run typecheck",
+    "build:api": "npm --prefix backend run build",
+    "build:web": "npm --prefix web run build"
   }
 }

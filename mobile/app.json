@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "EMS",
+    "slug": "employee-management-system",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#10233f",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "edu.university.ems"
+    },
+    "android": {
+      "package": "edu.university.ems",
+      "backgroundColor": "#10233f"
+    },
+    "plugins": ["expo-secure-store"]
+  }
+}
