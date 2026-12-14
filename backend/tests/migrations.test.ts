@@ -25,6 +25,19 @@ const expectedTables = [
 describe('database migrations', () => {
   it('creates the schema and can be run twice', async () => {
     const env = loadEnv();
+    const setup = await mysql.createConnection(mysqlConnectionOptions(env));
+    await setup.query('SET FOREIGN_KEY_CHECKS = 0');
+    const [existing] = await setup.query<mysql.RowDataPacket[]>(
+      `SELECT table_name AS tableName FROM information_schema.tables WHERE table_schema = ?`,
+      [env.DB_NAME],
+    );
+    for (const row of existing) {
+      const tableName = String(row.tableName ?? row.TABLE_NAME ?? row.table_name);
+      await setup.query(`DROP TABLE IF EXISTS \`${tableName}\``);
+    }
+    await setup.query('SET FOREIGN_KEY_CHECKS = 1');
+    await setup.end();
+
     const first = await migrate(env);
     const second = await migrate(env);
     expect(first.length).toBeGreaterThan(0);
