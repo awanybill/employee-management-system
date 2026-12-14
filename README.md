@@ -1,6 +1,6 @@
 # Employee Management System
 
-University project. One MySQL 8 database, one Express API, a React web app, and an Expo mobile app. The clients call `/api/v1` only. They never connect to MySQL, and they do not contain the JWT secret or database password.
+Final Semester project. One MySQL 8 database, one Express API, a React web app, and an Expo mobile app. The clients call `/api/v1` only. They never connect to MySQL, and they do not contain the JWT secret or database password.
 
 The stack is fixed:
 
