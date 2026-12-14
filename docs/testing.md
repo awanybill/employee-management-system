@@ -31,14 +31,15 @@ npx --prefix mobile expo config --type public
 
 ## Latest local run
 
-14 December 2026, in the development environment used for the interface upgrade:
+14 December 2026. Node.js v22.23.3. MySQL 8.0.46. Details and the test list are in [testing-summary.md](testing-summary.md).
 
 | Command | Result |
 |---|---|
-| `npm test` | 18 passed, 6 files, about 8.8 seconds. MySQL was already running. Expected stderr: `Invitation email failed: SMTP delivery failed`. |
-| `npm --prefix backend run typecheck` and `npm run build:api` | Passed. |
-| `npm --prefix web run typecheck` and `npm run build:web` | Passed. Production bundle: CSS 7.80 kB, JS 224.59 kB. |
+| `npm test` | 18 passed, 6 files, 9.6 seconds. Expected stderr: `Invitation email failed: SMTP delivery failed`. |
+| `npm run typecheck` | Passed for the API, web app, and mobile app. |
+| `npm run build:api` | Passed. |
+| `npm run build:web` | Passed. Production bundle: CSS 7.80 kB, JavaScript 224.59 kB. |
 | `npm --prefix mobile run typecheck` | Passed. |
 | `npx --prefix mobile expo config --type public` | Exited 0. |
 
-Screenshots were not captured. No Chrome or Chromium binary was installed, and a signed-in capture would change the seeded administrator password.
+Web screenshots of the signed-in dashboard, employee directory, and employee profile were captured with headless Chromium. They are in [screenshots/](screenshots/). No phone or emulator was available, so there is no mobile screenshot.

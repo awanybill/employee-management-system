@@ -14,17 +14,28 @@ Supabase, Firebase, MongoDB, and Google sign-in are not used.
 
 ## Current implementation status
 
-Checked on 14 December 2026 after the interface and documentation upgrade.
+Checked on 14 December 2026 for submission. The full record is [docs/testing-summary.md](docs/testing-summary.md).
 
 | Check | Result |
 |---|---|
-| API tests against MySQL 8 (`npm test`) | 18 passed, 6 files, about 8.8s. The suite prints `Invitation email failed: SMTP delivery failed` on purpose when it asserts a failed invitation. |
-| API typecheck and build | Passed. |
-| Web typecheck and production build | Passed. |
-| Mobile typecheck and `expo config --type public` | Passed. |
-| Signed-in browser or phone screenshots | Not produced. This environment has no Chrome or Chromium binary, and signing in as the seeded administrator would force a password change in the development database. |
+| API tests against MySQL 8 (`npm test`) | 18 passed, 6 files, 9.6 seconds. The suite prints `Invitation email failed: SMTP delivery failed` when it asserts a failed invitation. |
+| `npm run typecheck` | Passed for the API, the React web app, and the Expo mobile app. |
+| API build and web production build | Passed. |
+| `npx --prefix mobile expo config --type public` | Exited 0. |
+| Signed-in web screenshots | Captured: dashboard, employee directory, and employee profile. See [docs/screenshots](docs/screenshots). |
+| Phone or emulator | Not run. No mobile screenshot. |
 
-The web dashboard, employee directory, attendance, and leave screens use the existing `/api/v1` responses. Organisation charts are shown only when the signed-in role has `reports.view`. Empty report arrays stay empty. The mobile app uses the same API and still stores the refresh token in Expo SecureStore.
+The web dashboard, employee directory, attendance, and leave screens use the existing `/api/v1` responses. Organisation charts are shown only when the signed-in role has `reports.view`. Empty report arrays stay empty. The mobile app uses the same API and stores the refresh token in Expo SecureStore.
+
+## The three applications
+
+| Application | Where | What it does |
+|---|---|---|
+| API | `backend/` | Express and TypeScript. MySQL 8 migrations, seed, auth, employees, departments, positions, attendance, leave, dashboard, and reports. Clients call `/api/v1` only. |
+| Web | `web/` | React, TypeScript, and Vite on port 5173. Sign-in, invitation and password reset, dashboard, directory, organisation structure, attendance, leave, accounts, reports, and profile. The refresh token stays in an httpOnly cookie. |
+| Mobile | `mobile/` | React Native, Expo, and TypeScript. Sign-in, invitation or reset, home, attendance, leave, and profile. Every request sends `X-Client: mobile`. The refresh token is in Expo SecureStore. |
+
+A route does not contain SQL. A repository does not decide whether leave can be approved. Modules and the three roles are listed in [docs/features.md](docs/features.md).
 
 ## What the API covers
 
@@ -172,10 +183,16 @@ backend/migrations          ordered MySQL 8 schema files
 backend/tests               API integration tests
 web/src                     React + Vite client
 mobile/                     Expo client
-docs                        setup notes and the API reference
+docs                        setup, architecture, features, tests
 docker-compose.yml          optional MySQL 8
 ```
 
-A route does not contain SQL. A repository does not decide whether leave can be approved.
+Installation detail is in [docs/requirements.md](docs/requirements.md) and [docs/setup.md](docs/setup.md). Also see [docs/architecture.md](docs/architecture.md), [docs/features.md](docs/features.md), [docs/api.md](docs/api.md), [docs/testing.md](docs/testing.md), [docs/testing-summary.md](docs/testing-summary.md), [docs/submission.md](docs/submission.md), [web/README.md](web/README.md), and [mobile/README.md](mobile/README.md). The architecture document includes the system, entity-relationship, use-case, session, invitation, leave, and attendance diagrams.
 
-More detail is in [docs/setup.md](docs/setup.md), [docs/architecture.md](docs/architecture.md), [docs/api.md](docs/api.md), [docs/testing.md](docs/testing.md), [web/README.md](web/README.md), and [mobile/README.md](mobile/README.md). The architecture document includes the system, entity-relationship, use-case, session, invitation, leave, and attendance diagrams.
+Signed-in web screenshots from 14 December 2026:
+
+![Dashboard](docs/screenshots/web-dashboard.png)
+
+![Employee directory](docs/screenshots/web-employees.png)
+
+![Employee profile](docs/screenshots/web-employee-profile.png)
