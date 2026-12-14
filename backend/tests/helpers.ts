@@ -3,7 +3,7 @@ import { expect } from 'vitest';
 import { createApp } from '../src/app.js';
 import { loadEnv, type Env } from '../src/config/env.js';
 import { migrate } from '../src/db/migrate.js';
-import { getPool } from '../src/db/pool.js';
+import { getPool, closePool } from '../src/db/pool.js';
 import { seedAll } from '../src/db/seed.js';
 import type { Mailer } from '../src/types/deps.js';
 import { RecordingMailer, tokenFrom } from './recordingMailer.js';
@@ -25,15 +25,26 @@ const businessTables = [
   'roles',
 ];
 
+export async function emptyBusinessTables(): Promise<void> {
+  await closePool();
+  const pool = getPool();
+  const connection = await pool.getConnection();
+  try {
+    await connection.query('SET FOREIGN_KEY_CHECKS = 0');
+    for (const table of businessTables) {
+      await connection.query(`TRUNCATE TABLE \`${table}\``);
+    }
+    await connection.query('SET FOREIGN_KEY_CHECKS = 1');
+  } finally {
+    connection.release();
+  }
+}
+
 export async function resetDatabase(): Promise<void> {
   const env = loadEnv();
+  await closePool();
   await migrate(env);
-  const pool = getPool();
-  await pool.query('SET FOREIGN_KEY_CHECKS = 0');
-  for (const table of businessTables) {
-    await pool.query(`TRUNCATE TABLE \`${table}\``);
-  }
-  await pool.query('SET FOREIGN_KEY_CHECKS = 1');
+  await emptyBusinessTables();
   await seedAll(env);
 }
 

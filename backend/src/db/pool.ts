@@ -40,9 +40,13 @@ export function getPool(env: Env = loadEnv()): Pool {
 }
 
 export async function closePool(): Promise<void> {
-  if (pool) {
-    await pool.end();
-    pool = null;
+  if (!pool) return;
+  const current = pool;
+  pool = null;
+  try {
+    await current.end();
+  } catch {
+    // A closed connection should not block the next test from opening a new pool.
   }
 }
 

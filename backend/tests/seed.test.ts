@@ -7,32 +7,7 @@ import { getPool } from '../src/db/pool.js';
 import { seedAll } from '../src/db/seed.js';
 import { queryOne, queryRows } from '../src/db/sql.js';
 import { verifyDatabase } from '../src/db/verify.js';
-
-const businessTables = [
-  'audit_logs',
-  'refresh_tokens',
-  'password_reset_tokens',
-  'leave_requests',
-  'leave_balances',
-  'attendance',
-  'users',
-  'departments',
-  'employees',
-  'positions',
-  'leave_types',
-  'role_permissions',
-  'permissions',
-  'roles',
-];
-
-async function emptyBusinessTables(): Promise<void> {
-  const pool = getPool();
-  await pool.query('SET FOREIGN_KEY_CHECKS = 0');
-  for (const table of businessTables) {
-    await pool.query(`TRUNCATE TABLE \`${table}\``);
-  }
-  await pool.query('SET FOREIGN_KEY_CHECKS = 1');
-}
+import { emptyBusinessTables } from './helpers.js';
 
 describe('seed data', () => {
   beforeAll(async () => {

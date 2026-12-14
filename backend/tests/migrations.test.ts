@@ -2,7 +2,7 @@ import mysql from 'mysql2/promise';
 import { describe, expect, it } from 'vitest';
 import { loadEnv } from '../src/config/env.js';
 import { migrate } from '../src/db/migrate.js';
-import { mysqlConnectionOptions } from '../src/db/pool.js';
+import { closePool, mysqlConnectionOptions } from '../src/db/pool.js';
 
 const expectedTables = [
   'roles',
@@ -25,6 +25,7 @@ const expectedTables = [
 describe('database migrations', () => {
   it('creates the schema and can be run twice', async () => {
     const env = loadEnv();
+    await closePool();
     const setup = await mysql.createConnection(mysqlConnectionOptions(env));
     await setup.query('SET FOREIGN_KEY_CHECKS = 0');
     const [existing] = await setup.query<mysql.RowDataPacket[]>(
