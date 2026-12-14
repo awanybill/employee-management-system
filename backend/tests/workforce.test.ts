@@ -114,6 +114,12 @@ describe('employees, leave, and attendance', () => {
     expect((await request(app).patch(`/api/v1/employees/${hr.body.data.employee.id}`).set(authHeader(eve.body.data.accessToken)).send({ salary: 1 })).status).toBe(403);
     expect((await request(app).get('/api/v1/reports/headcount').set(authHeader(eve.body.data.accessToken))).status).toBe(403);
     expect((await request(app).get('/api/v1/reports/headcount').set(authHeader(hrLogin.body.data.accessToken))).status).toBe(200);
+    const ownDashboard = await request(app).get('/api/v1/dashboard/summary').set(authHeader(eve.body.data.accessToken));
+    expect(ownDashboard.status).toBe(200);
+    expect(ownDashboard.body.data.organization).toBeUndefined();
+    expect(ownDashboard.body.data.own.leaveBalances.length).toBeGreaterThan(0);
+    const hrDashboard = await request(app).get('/api/v1/dashboard/summary').set(authHeader(hrLogin.body.data.accessToken));
+    expect(hrDashboard.body.data.organization.activeEmployees).toBeGreaterThan(0);
   });
 
   it('refuses to remove or demote the last active administrator', async () => {
