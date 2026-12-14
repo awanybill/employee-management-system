@@ -14,14 +14,17 @@ Supabase, Firebase, MongoDB, and Google sign-in are not used.
 
 ## Current implementation status
 
-Checked on 14 December 2026.
+Checked on 14 December 2026 after the interface and documentation upgrade.
 
-| Area | Status |
+| Check | Result |
 |---|---|
-| API, MySQL migrations, seed, auth, roles, employees, attendance, leave, and reports | Done. Backend tests run against MySQL 8. |
-| React web app | Done. Login, dashboard, employees, departments, positions, attendance, leave, users, reports, profile, and password change. |
-| Expo mobile app | Done. Login, dashboard, profile, attendance, leave, and password change. Refresh tokens use SecureStore. |
-| Live browser and phone walkthrough in this environment | Not run. Use the commands below on your machine. |
+| API tests against MySQL 8 (`npm test`) | 18 passed, 6 files, about 8.8s. The suite prints `Invitation email failed: SMTP delivery failed` on purpose when it asserts a failed invitation. |
+| API typecheck and build | Passed. |
+| Web typecheck and production build | Passed. |
+| Mobile typecheck and `expo config --type public` | Passed. |
+| Signed-in browser or phone screenshots | Not produced. This environment has no Chrome or Chromium binary, and signing in as the seeded administrator would force a password change in the development database. |
+
+The web dashboard, employee directory, attendance, and leave screens use the existing `/api/v1` responses. Organisation charts are shown only when the signed-in role has `reports.view`. Empty report arrays stay empty. The mobile app uses the same API and still stores the refresh token in Expo SecureStore.
 
 ## What the API covers
 
@@ -175,4 +178,4 @@ docker-compose.yml          optional MySQL 8
 
 A route does not contain SQL. A repository does not decide whether leave can be approved.
 
-More detail is in [docs/setup.md](docs/setup.md), [docs/api.md](docs/api.md), [web/README.md](web/README.md), and [mobile/README.md](mobile/README.md).
+More detail is in [docs/setup.md](docs/setup.md), [docs/architecture.md](docs/architecture.md), [docs/api.md](docs/api.md), [docs/testing.md](docs/testing.md), [web/README.md](web/README.md), and [mobile/README.md](mobile/README.md). The architecture document includes the system, entity-relationship, use-case, session, invitation, leave, and attendance diagrams.

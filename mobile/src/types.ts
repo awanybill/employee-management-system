@@ -64,6 +64,12 @@ export type Dashboard = {
     pendingLeaveRequests: number;
     leaveBalances: LeaveBalance[];
   };
+  organization?: {
+    activeEmployees: number;
+    pendingLeaveRequests: number;
+    checkedInToday: number;
+    onLeaveToday: number;
+  };
 };
 
 export type Page<T> = { items: T[]; total: number };
